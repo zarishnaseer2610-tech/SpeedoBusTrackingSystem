@@ -1,0 +1,15 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build files
+bin/
+obj/
+
+# Local settings and secrets
+appsettings.Development.json
+.env
+
+# IDE files
+.idea/
