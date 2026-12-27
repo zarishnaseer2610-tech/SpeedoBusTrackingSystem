@@ -1,0 +1,60 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model List<SpeedoBusTrackingSystem.Models.Bus>
+@{
+    var search = ViewData["Search"] as string;
+    Layout = "_PassengerLayout";
+    ViewData["Title"] = "Find a bus";
+}
+
+<section class="sb-hero">
+    <div class="sb-hero-eyebrow">&#9679; LIVE TRACKING / LAHORE</div>
+    <h1>Know when your bus will arrive.</h1>
+    <p>Find your Speedo Bus to see where it is and when it will reach your stop.</p>
+    <svg class="sb-map" viewBox="0 0 300 36" aria-hidden="true">
+        <path d="M6 28H62L92 9H160L186 28H232L260 9H294" fill="none" stroke="#e9b9a0" stroke-width="2" />
+        <circle cx="6" cy="28" r="4" fill="#ffc20e" />
+        <circle cx="160" cy="9" r="4" fill="#ffc20e" />
+        <circle cx="294" cy="9" r="4" fill="#ffc20e" />
+    </svg>
+</section>
+
+<form class="sb-card sb-panel" asp-controller="Passenger" asp-action="Index" method="get">
+    <h2>Find a bus</h2>
+    <div class="sb-field"><label for="bus">Bus number</label><input id="bus" name="busNumber" type="search" value="@search" maxlength="20" placeholder="e.g. SP-024" required /></div>
+    <button type="submit" class="sb-btn sb-btn-primary sb-btn-block">Track bus &rarr;</button>
+    <p class="sb-note">No account needed.</p>
+</form>
+
+@if (search == null)
+{
+    <h2>Recently viewed</h2>
+    <a class="sb-card sb-recent" asp-controller="Passenger" asp-action="Track">
+        <span class="sb-recent-icon"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3" /><path d="M5 11h14M8 18v3M16 18v3" /></svg></span>
+        <span><strong>SP-024</strong><small>R07 · Toward Kalma Chowk</small></span>
+        <span class="sb-push sb-red">&rsaquo;</span>
+    </a>
+}
+else
+{
+    <h2>Search results</h2>
+
+    if (ViewData["Error"] is string error)
+    {
+        <div class="sb-alert" role="alert">@error</div>
+    }
+    else if (Model.Count == 0)
+    {
+        <p class="sb-note">No bus found matching "@search".</p>
+    }
+
+    foreach (var bus in Model)
+    {
+        var statusText = bus.Status == BusStatus.NotInService ? "Not in service" : bus.Status.ToString();
+
+        <div class="sb-card sb-recent">
+            <span class="sb-recent-icon"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3" /><path d="M5 11h14M8 18v3M16 18v3" /></svg></span>
+            <span><strong>@bus.BusNumber</strong><small>@bus.Route · @statusText</small></span>
+        </div>
+    }
+}
+<p class="sb-note">Speedo Bus / Passenger information</p>

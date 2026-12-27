@@ -1,0 +1,59 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_OperationsLayout";
+    ViewData["Title"] = "Update bus status";
+}
+
+<a class="sb-back" asp-controller="Operations" asp-action="Index">&larr; Back to live fleet</a>
+<div class="sb-heading">
+    <div>
+        <div class="sb-eyebrow">BUS SP-024 / ROUTE R07</div>
+        <h1>Update bus status</h1>
+        <p>Only authorized operations managers can publish status changes.</p>
+    </div>
+</div>
+
+<div class="sb-split">
+    <form class="sb-card sb-panel" onsubmit="return false;">
+        <h2>Passenger-facing status</h2>
+        <fieldset class="sb-choices">
+            <legend>Status</legend>
+            <label><input type="radio" name="status" /><span>Running</span></label>
+            <label><input type="radio" name="status" checked /><span>Delayed</span></label>
+            <label><input type="radio" name="status" /><span>Stopped</span></label>
+            <label><input type="radio" name="status" /><span>Not in service</span></label>
+        </fieldset>
+        <div class="sb-field">
+            <label for="reason">Reason category</label>
+            <select id="reason"><option>Traffic</option></select>
+        </div>
+        <div class="sb-field">
+            <label for="message">Passenger message</label>
+            <input id="message" maxlength="160" value="Heavy traffic on Canal Road"
+                   oninput="document.getElementById('count').textContent = this.value.length" />
+        </div>
+        <div class="sb-hint"><span>This message is visible to passengers.</span><span><span id="count">27</span>/160</span></div>
+        <div class="sb-form-actions">
+            <a class="sb-btn sb-btn-light" asp-controller="Operations" asp-action="Index">Cancel</a>
+            <button type="submit" class="sb-btn sb-btn-primary">Publish status</button>
+        </div>
+    </form>
+
+    <aside class="sb-card sb-panel">
+        <h2>Current bus status</h2>
+        <div class="sb-panel-head"><span class="sb-status sb-status-delayed">Delayed</span><strong class="sb-amber">+7 min</strong></div>
+        <p class="sb-note">Toward Kalma Chowk · 18 km/h</p>
+        <p class="sb-note">Near Barkat Market · GPS 10:02 AM</p>
+        <hr />
+        <h2>Traffic alternatives</h2>
+        <p class="sb-note">For information only</p>
+        <div class="sb-row"><span>Current route</span><strong class="sb-red">19 min</strong></div>
+        <div class="sb-row"><span>Via Ferozepur Road</span><strong class="sb-red">16 min</strong></div>
+        <p class="sb-note">For comparison only. This screen does not change the route.</p>
+    </aside>
+</div>
+
+<section class="sb-card sb-panel">
+    <h2>Recent status history</h2>
+    <div class="sb-history"><strong>10:01 AM · Delayed</strong><span>Heavy traffic on Canal Road</span><span>Recorded by operations manager</span></div>
+</section>

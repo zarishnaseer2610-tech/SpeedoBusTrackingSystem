@@ -1,0 +1,24 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Speedo Bus</title>
+    <link rel="stylesheet" href="~/css/operations.css" asp-append-version="true" />
+</head>
+<body class="sb-body sb-passenger">
+    <div class="sb-phone">
+        <header class="sb-phone-top">
+            <div class="sb-brand">
+                <span class="sb-logo"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3" /><path d="M5 11h14M8 18v3M16 18v3" /></svg></span>
+                Speedo Bus
+            </div>
+            <span class="sb-note">&#9678; Lahore</span>
+        </header>
+        <main class="sb-phone-main">
+            @RenderBody()
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,97 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Speedo Bus</title>
+    <link rel="stylesheet" href="~/css/operations.css" asp-append-version="true" />
+</head>
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    var isAdmin = ViewData["Nav"] as string == "admin";
+}
+<body class="sb-body">
+    <aside class="sb-sidebar">
+        <div class="sb-brand">
+            <span class="sb-logo">
+                <svg viewBox="0 0 24 24">
+                    <rect x="5" y="3" width="14" height="15" rx="3" />
+                    <path d="M5 11h14M8 18v3M16 18v3" />
+                </svg>
+            </span>
+            Speedo Bus
+        </div>
+
+        <div class="sb-role">@(isAdmin ? "Administrator" : "Operations staff")</div>
+        <div class="sb-label">@(isAdmin ? "ADMINISTRATION" : "OPERATIONS")</div>
+
+        <nav>
+            @if (isAdmin)
+            {
+                <a class="sb-link active" asp-controller="Admin" asp-action="Devices">
+                    <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3" /><path d="M5 11h14M8 18v3M16 18v3" /></svg>
+                    Fleet &amp; devices
+                </a>
+                @* No Figma screens were provided for these two items. *@
+                <a class="sb-link" href="#">
+                    <svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" /></svg>
+                    Routes &amp; stops
+                </a>
+                <a class="sb-link" href="#">
+                    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4 21c1-5 15-5 16 0" /></svg>
+                    Staff accounts
+                </a>
+            }
+            else
+            {
+                <a class="sb-link @(controller == "Operations" && action != "Reports" ? "active" : "")"
+                   asp-controller="Operations" asp-action="Index">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" />
+                    </svg>
+                    Live fleet
+                </a>
+
+                <a class="sb-link @(controller == "Buses" ? "active" : "")"
+                   asp-controller="Buses" asp-action="Index">
+                    <svg viewBox="0 0 24 24">
+                        <rect x="5" y="3" width="14" height="15" rx="3" />
+                        <path d="M5 11h14M8 18v3M16 18v3M8.5 14.5h.01M15.5 14.5h.01" />
+                    </svg>
+                    Manage Buses
+                </a>
+
+                <a class="sb-link @(action == "Reports" ? "active" : "")"
+                   asp-controller="Operations" asp-action="Reports">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M6 3h9l4 4v14H6zM9 12h7M9 16h7" />
+                    </svg>
+                    Status reports
+                </a>
+            }
+        </nav>
+
+        <a class="sb-link sb-signout" asp-controller="Staff" asp-action="Login">
+            <svg viewBox="0 0 24 24">
+                <path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9" />
+            </svg>
+            Sign out
+        </a>
+    </aside>
+
+    <div class="sb-main">
+        <header class="sb-topbar">
+            <span>Speedo Bus / @(isAdmin ? "Administration" : "Operations")</span>
+            <span>Lahore network <span class="sb-badge">Sample data</span></span>
+        </header>
+
+        <main class="sb-content">
+            @RenderBody()
+        </main>
+    </div>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

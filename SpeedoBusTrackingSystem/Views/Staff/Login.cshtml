@@ -1,0 +1,59 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model string?
+@{
+    Layout = null;
+    var locked = Model == "locked";
+    var expired = Model == "expired";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff sign in - Speedo Bus</title>
+    <link rel="stylesheet" href="~/css/operations.css" asp-append-version="true" />
+</head>
+<body class="sb-body sb-auth">
+    <section class="sb-auth-art">
+        <div class="sb-brand">
+            <span class="sb-logo"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="15" rx="3" /><path d="M5 11h14M8 18v3M16 18v3" /></svg></span>
+            Speedo Bus
+        </div>
+        <div class="sb-auth-eyebrow">LAHORE / STAFF PORTAL</div>
+        <h1>Keep Lahore moving.</h1>
+        <p>Monitor buses, manage delays and keep passengers informed from one workspace.</p>
+        <div class="sb-map-box">@await Html.PartialAsync("_NetworkMap")</div>
+        <div class="sb-auth-foot"><span>SPEEDO BUS / LIVE TRACKING</span><span>Schematic</span></div>
+    </section>
+
+    <main class="sb-auth-main">
+        <div class="sb-auth-form">
+            <span class="sb-status sb-status-running">Authorized staff only</span>
+            <span class="sb-status sb-status-running">Sample data</span>
+            <div class="sb-eyebrow">STAFF ACCESS</div>
+            <h2>Sign in</h2>
+            <p class="sb-note">For operations managers and administrators.</p>
+
+            @if (locked)
+            {
+                <div class="sb-alert" role="alert"><strong>&#9888; Account locked</strong><br />Three failed sign-in attempts. Try again in 15 minutes.</div>
+            }
+            else if (expired)
+            {
+                <div class="sb-alert" role="alert"><strong>&#9888; Session expired</strong><br />You were signed out after 15 minutes of inactivity.</div>
+            }
+
+            @* Design only: fields have no names, so nothing typed is sent anywhere. *@
+            <form onsubmit="location.href='@Url.Action("Index", "Operations")'; return false;">
+                <div class="sb-field"><label for="user">Username</label><input id="user" placeholder="Enter your username" autocomplete="off" disabled="@locked" /></div>
+                <div class="sb-field"><label for="pass">Password</label><input id="pass" type="password" placeholder="Enter your password" autocomplete="off" disabled="@locked" /></div>
+                <button type="submit" class="sb-btn sb-btn-primary sb-btn-block" disabled="@locked">
+                    @(locked ? "Sign in unavailable" : expired ? "→ Sign in again" : "Sign in")
+                </button>
+            </form>
+            <hr />
+            <a class="sb-textlink" asp-controller="Passenger" asp-action="Index">&larr; Back to passenger tracking</a>
+        </div>
+    </main>
+</body>
+</html>

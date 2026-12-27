@@ -1,0 +1,64 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_OperationsLayout";
+    ViewData["Title"] = "Fleet & devices";
+    ViewData["Nav"] = "admin";
+    var rows = new[]
+    {
+        ("SP-018", "R04", "GPS-0018", true), ("SP-024", "R07", "GPS-0024", true), ("SP-041", "R07", "GPS-0041", true),
+        ("SP-042", "R09", "GPS-0042", true), ("SP-050", "R11", "GPS-0050", true), ("SP-051", "R11", "—", false)
+    };
+}
+
+<div class="sb-heading">
+    <div>
+        <div class="sb-eyebrow">ADMINISTRATION</div>
+        <h1>Fleet &amp; devices</h1>
+        <p>Register buses, assign routes and link one GPS device to each bus.</p>
+    </div>
+</div>
+
+<div class="sb-stats sb-stats-3">
+    <div class="sb-card sb-stat"><span>Registered buses</span><strong>24</strong><small>Fleet registry</small></div>
+    <div class="sb-card sb-stat"><span>Linked GPS devices</span><strong>23</strong><small>One device per linked bus</small></div>
+    <div class="sb-card sb-stat"><span>Unlinked buses</span><strong>1</strong><small>Awaiting a device</small></div>
+</div>
+
+<div class="sb-split">
+    <div>
+        <div class="sb-toolbar">
+            <input class="sb-select" type="search" placeholder="Search bus or device" aria-label="Search bus or device" />
+            <select class="sb-select sb-push" aria-label="Status"><option>All statuses</option></select>
+        </div>
+        <div class="sb-card sb-table-wrap">
+            <table class="sb-table">
+                <thead><tr><th>Bus number</th><th>Route</th><th>GPS device</th><th>Registry status</th></tr></thead>
+                <tbody>
+                    @foreach (var (bus, route, device, active) in rows)
+                    {
+                        <tr>
+                            <td><strong>@bus</strong></td>
+                            <td>@route</td>
+                            <td>@device</td>
+                            <td><span class="sb-status @(active ? "sb-status-running" : "sb-status-notinservice")">@(active ? "Active" : "Inactive")</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="sb-pager">
+            <span>Showing 1–6 of 24 buses</span>
+            <button type="button" class="sb-btn sb-btn-light sb-push">Next page</button>
+        </div>
+    </div>
+
+    <form class="sb-card sb-panel" onsubmit="return false;">
+        <h2>Register a bus</h2>
+        <p class="sb-note">Add a unique bus number and assign it to a displayed route.</p>
+        <div class="sb-field"><label for="number">Bus number</label><input id="number" placeholder="e.g. SP-052" /></div>
+        <div class="sb-field"><label for="route">Assigned route</label><select id="route"><option>Select a route</option></select></div>
+        <div class="sb-field"><label for="device">GPS device</label><select id="device"><option>Select an available device</option></select></div>
+        <p class="sb-note">Only unassigned GPS devices appear in this list.</p>
+        <button type="submit" class="sb-btn sb-btn-primary sb-btn-block">+ Register bus</button>
+    </form>
+</div>

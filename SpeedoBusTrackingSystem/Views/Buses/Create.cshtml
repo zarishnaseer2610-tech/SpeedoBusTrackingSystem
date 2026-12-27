@@ -1,0 +1,86 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model SpeedoBusTrackingSystem.Models.Bus
+@using SpeedoBusTrackingSystem.Models
+@using Microsoft.AspNetCore.Mvc.Rendering
+
+@{
+    Layout = "_OperationsLayout";
+    var isEdit = Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Edit Bus" : "Add Bus";
+
+    // Keep a bus's current route selectable even if it is not in the standard list.
+    var routeList = new List<string> { "R04", "R07", "R11" };
+    if (!string.IsNullOrEmpty(Model.Route) && !routeList.Contains(Model.Route))
+    {
+        routeList.Add(Model.Route);
+    }
+    var routes = new SelectList(routeList);
+}
+
+<a class="sb-back" asp-action="Index">&larr; Back to Manage Buses</a>
+
+<div class="sb-heading">
+    <div>
+        <div class="sb-eyebrow">FLEET OPERATIONS</div>
+        <h1>@(isEdit ? "Edit Bus" : "Add Bus")</h1>
+        <p>@(isEdit ? "Update the details of this bus." : "Enter the details of the new bus.")</p>
+    </div>
+</div>
+
+<form asp-action="@(isEdit ? "Edit" : "Create")"
+      asp-route-id="@(isEdit ? Model.Id.ToString() : null)"
+      method="post" class="sb-card sb-form">
+
+    @if (isEdit)
+    {
+        <input type="hidden" asp-for="Id" />
+    }
+
+    <div asp-validation-summary="ModelOnly" class="sb-error"></div>
+
+    <div class="sb-field">
+        <label asp-for="BusNumber"></label>
+        <input asp-for="BusNumber" placeholder="e.g. SP-052" />
+        <span asp-validation-for="BusNumber" class="sb-error"></span>
+    </div>
+
+    <div class="sb-field">
+        <label asp-for="Route"></label>
+        <select asp-for="Route" asp-items="routes">
+            <option value="">Select a route</option>
+        </select>
+        <span asp-validation-for="Route" class="sb-error"></span>
+    </div>
+
+    <div class="sb-field">
+        <label asp-for="DriverName"></label>
+        <input asp-for="DriverName" placeholder="Driver's full name" />
+        <span asp-validation-for="DriverName" class="sb-error"></span>
+    </div>
+
+    <div class="sb-field">
+        <label asp-for="Capacity"></label>
+        <input asp-for="Capacity" min="1" max="200" placeholder="e.g. 60" />
+        <span asp-validation-for="Capacity" class="sb-error"></span>
+    </div>
+
+    <div class="sb-field">
+        <label asp-for="Status"></label>
+        <select asp-for="Status" asp-items="Html.GetEnumSelectList<BusStatus>()">
+            <option value="">Select a status</option>
+        </select>
+        <span asp-validation-for="Status" class="sb-error"></span>
+    </div>
+
+    <div class="sb-form-actions">
+        <a class="sb-btn sb-btn-light" asp-action="Index">Cancel</a>
+        <button type="submit" class="sb-btn sb-btn-primary">Save Bus</button>
+    </div>
+
+</form>
+
+@section Scripts {
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+}

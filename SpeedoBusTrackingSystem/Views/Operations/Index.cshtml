@@ -1,0 +1,50 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{
+    Layout = "_OperationsLayout";
+    ViewData["Title"] = "Fleet overview";
+}
+
+<div class="sb-heading">
+    <div>
+        <div class="sb-eyebrow">LIVE OPERATIONS</div>
+        <h1>Fleet overview</h1>
+        <p>Monitor buses, traffic and delays across the Lahore network.</p>
+    </div>
+    <span class="sb-live">GPS updated 10s ago</span>
+</div>
+
+<div class="sb-stats">
+    <div class="sb-card sb-stat"><span>Registered buses</span><strong>24</strong><small>Across the network</small></div>
+    <div class="sb-card sb-stat"><span>Running</span><strong class="sb-red">18</strong><small>Currently in service</small></div>
+    <div class="sb-card sb-stat"><span>Delayed</span><strong class="sb-amber">3</strong><small>Data from live updates</small></div>
+    <div class="sb-card sb-stat"><span>Not active</span><strong>3</strong><small>2 stopped · 1 not in service</small></div>
+</div>
+
+<div class="sb-split">
+    <section class="sb-card sb-panel">
+        <div class="sb-panel-head"><h2>Fleet map</h2><span class="sb-status sb-status-running">All routes</span></div>
+        <div class="sb-map-box">
+            @await Html.PartialAsync("_NetworkMap")
+            <span class="sb-pin" style="left:47%;top:33%">SP-018</span>
+            <span class="sb-pin" style="left:19%;top:71%">SP-024</span>
+            <span class="sb-pin sb-pin-dark" style="left:55%;top:73%">SP-042</span>
+            <span class="sb-pin sb-pin-dark" style="left:75%;top:44%">SP-050</span>
+            <span class="sb-chip">Schematic</span>
+        </div>
+        <div class="sb-legend"><strong>Traffic</strong><span style="--c:#d71920">Light</span><span style="--c:#d28a1e">Moderate</span><span style="--c:#8b0f16">Heavy</span></div>
+    </section>
+
+    <section class="sb-card sb-panel">
+        <div class="sb-panel-head"><h2>Delay queue</h2><span class="sb-status sb-status-running">3 urgent</span></div>
+        <p class="sb-note sb-red">Urgent buses that need attention</p>
+        <div class="sb-row"><div><strong>SP-018 · R04</strong><small>Heavy traffic</small></div><span class="sb-status sb-status-running">+12 min</span></div>
+        <div class="sb-row"><div><strong>SP-024 · R07</strong><small>Heavy traffic on Canal Road</small></div><span class="sb-status sb-status-delayed">+7 min</span></div>
+        <div class="sb-row"><div><strong>SP-042 · R09</strong><small>Roadwork</small></div><span class="sb-status sb-status-delayed">+5 min</span></div>
+        <a class="sb-textlink" asp-controller="Operations" asp-action="Reports">View status reports &rarr;</a>
+    </section>
+</div>
+
+<div class="sb-strip">
+    <span><strong>SP-024</strong> · R07 · 18 km/h · Near Barkat Market</span>
+    <a class="sb-btn sb-btn-light" asp-controller="Operations" asp-action="UpdateStatus">Update status</a>
+</div>

@@ -1,0 +1,102 @@
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model IEnumerable<SpeedoBusTrackingSystem.Models.Bus>
+@using SpeedoBusTrackingSystem.Models
+
+@{
+    Layout = "_OperationsLayout";
+    ViewData["Title"] = "Manage Buses";
+}
+
+<div class="sb-heading">
+    <div>
+        <div class="sb-eyebrow">FLEET OPERATIONS</div>
+        <h1>Manage Buses</h1>
+        <p>View, add and maintain the buses in your fleet.</p>
+    </div>
+
+    <a class="sb-btn sb-btn-primary" asp-action="Create">+ Add Bus</a>
+</div>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="sb-alert" role="status">@message</div>
+}
+
+@if (ViewData["Error"] is string error)
+{
+    <div class="sb-alert" role="alert">@error</div>
+}
+
+<div class="sb-card sb-table-wrap">
+    <table class="sb-table">
+        <thead>
+            <tr>
+                <th>Bus Number</th>
+                <th>Route</th>
+                <th>Driver Name</th>
+                <th>Capacity</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var bus in Model)
+            {
+                var statusText = bus.Status == BusStatus.NotInService
+                    ? "Not in service"
+                    : bus.Status.ToString();
+
+                <tr>
+                    <td><strong>@bus.BusNumber</strong></td>
+                    <td>@bus.Route</td>
+                    <td>@bus.DriverName</td>
+                    <td>@bus.Capacity</td>
+                    <td>
+                        <span class="sb-status sb-status-@bus.Status.ToString()!.ToLower()">
+                            @statusText
+                        </span>
+                    </td>
+
+                    <td>
+                        <div class="sb-actions">
+                            <a asp-action="Edit"
+                               asp-route-id="@bus.Id"
+                               class="sb-icon-btn"
+                               title="Edit"
+                               aria-label="Edit @bus.BusNumber">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />
+                                </svg>
+                            </a>
+
+                            <form asp-action="Delete"
+                                  asp-route-id="@bus.Id"
+                                  method="post"
+                                  onsubmit="return confirm('Delete this bus?');">
+
+                                <button type="submit"
+                                        class="sb-icon-btn"
+                                        title="Delete"
+                                        aria-label="Delete @bus.BusNumber">
+                                    <svg viewBox="0 0 24 24">
+                                        <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />
+                                    </svg>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            }
+
+            @if (!Model.Any() && ViewData["Error"] == null)
+            {
+                <tr>
+                    <td colspan="6" class="sb-empty">
+                        No buses yet. Select "+ Add Bus" to add one.
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
