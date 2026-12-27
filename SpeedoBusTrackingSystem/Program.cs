@@ -1,4 +1,5 @@
 
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.EntityFrameworkCore;
 using SpeedoBusTrackingSystem.Data;
 
@@ -6,6 +7,34 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+
+// Staff sign-in: the session ends after 15 minutes without activity.
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.Cookie.Name = "SpeedoBus.Staff";
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.LoginPath = "/Staff/Login";
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(15);
+        options.SlidingExpiration = true;
+
+        // Restart the 15 minutes on every request.
+        options.Events.OnValidatePrincipal = context =>
+        {
+            context.ShouldRenew = true;
+            return Task.CompletedTask;
+        };
+
+        // A cookie that is still sent but no longer valid means the session expired.
+        options.Events.OnRedirectToLogin = context =>
+        {
+            var expired = context.Request.Cookies.ContainsKey(context.Options.Cookie.Name!);
+            var url = context.Request.PathBase + "/Staff/Login" + (expired ? "?state=expired" : "");
+            context.Response.Redirect(url);
+            return Task.CompletedTask;
+        };
+    });
 
 // Connect to MySQL Database
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
@@ -40,6 +69,7 @@ if (!app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();

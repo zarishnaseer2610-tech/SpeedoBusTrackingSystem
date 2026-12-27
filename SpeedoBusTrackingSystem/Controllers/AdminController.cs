@@ -1,4 +1,5 @@
 ﻿using System.Data.Common;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SpeedoBusTrackingSystem.Data;
@@ -6,8 +7,8 @@ using SpeedoBusTrackingSystem.Models;
 
 namespace SpeedoBusTrackingSystem.Controllers
 {
-    // Read only: buses are added and changed on the Manage Buses page.
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [Authorize]
     public class AdminController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -19,7 +20,6 @@ namespace SpeedoBusTrackingSystem.Controllers
             _logger = logger;
         }
 
-        // GET: /Admin/Devices
         public async Task<IActionResult> Devices()
         {
             try

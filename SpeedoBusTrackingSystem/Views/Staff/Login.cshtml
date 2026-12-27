@@ -36,17 +36,21 @@
 
             @if (locked)
             {
-                <div class="sb-alert" role="alert"><strong>&#9888; Account locked</strong><br />Three failed sign-in attempts. Try again in 15 minutes.</div>
+                <div class="sb-alert" role="alert"><strong>&#9888; Account locked</strong><br />Five failed sign-in attempts. Try again in @ViewData["MinutesLeft"] minute(s).</div>
             }
             else if (expired)
             {
                 <div class="sb-alert" role="alert"><strong>&#9888; Session expired</strong><br />You were signed out after 15 minutes of inactivity.</div>
             }
 
-            @* Design only: fields have no names, so nothing typed is sent anywhere. *@
-            <form onsubmit="location.href='@Url.Action("Index", "Operations")'; return false;">
-                <div class="sb-field"><label for="user">Username</label><input id="user" placeholder="Enter your username" autocomplete="off" disabled="@locked" /></div>
-                <div class="sb-field"><label for="pass">Password</label><input id="pass" type="password" placeholder="Enter your password" autocomplete="off" disabled="@locked" /></div>
+            @if (!locked && TempData["LoginError"] is string loginError)
+            {
+                <div class="sb-alert" role="alert"><strong>&#9888; Sign-in failed</strong><br />@loginError</div>
+            }
+
+            <form asp-controller="Staff" asp-action="Login" method="post">
+                <div class="sb-field"><label for="user">Username</label><input id="user" name="username" value="@TempData["Username"]" placeholder="Enter your username" autocomplete="off" required disabled="@locked" /></div>
+                <div class="sb-field"><label for="pass">Password</label><input id="pass" name="password" type="password" placeholder="Enter your password" autocomplete="off" required disabled="@locked" /></div>
                 <button type="submit" class="sb-btn sb-btn-primary sb-btn-block" disabled="@locked">
                     @(locked ? "Sign in unavailable" : expired ? "→ Sign in again" : "Sign in")
                 </button>

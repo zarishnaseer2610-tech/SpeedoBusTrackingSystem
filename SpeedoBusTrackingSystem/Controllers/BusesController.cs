@@ -1,4 +1,5 @@
 ﻿using System.Data.Common;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SpeedoBusTrackingSystem.Data;
@@ -6,6 +7,8 @@ using SpeedoBusTrackingSystem.Models;
 
 namespace SpeedoBusTrackingSystem.Controllers
 {
+    [Authorize]
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public class BusesController : Controller
     {
         private readonly ApplicationDbContext _context;
@@ -17,7 +20,6 @@ namespace SpeedoBusTrackingSystem.Controllers
             _logger = logger;
         }
 
-        // GET: /Buses
         public async Task<IActionResult> Index()
         {
             try
@@ -37,13 +39,11 @@ namespace SpeedoBusTrackingSystem.Controllers
             }
         }
 
-        // GET: /Buses/Create
         public IActionResult Create()
         {
             return View(new Bus());
         }
 
-        // POST: /Buses/Create
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(
@@ -79,7 +79,6 @@ namespace SpeedoBusTrackingSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // GET: /Buses/Edit/5
         public async Task<IActionResult> Edit(int id)
         {
             try
@@ -92,7 +91,6 @@ namespace SpeedoBusTrackingSystem.Controllers
                     return RedirectToAction(nameof(Index));
                 }
 
-                // The Add Bus form is shared with editing.
                 return View("Create", bus);
             }
             catch (Exception ex) when (ex is DbException or InvalidOperationException)
@@ -103,7 +101,6 @@ namespace SpeedoBusTrackingSystem.Controllers
             }
         }
 
-        // POST: /Buses/Edit/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(
@@ -158,7 +155,6 @@ namespace SpeedoBusTrackingSystem.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        // POST: /Buses/Delete/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Delete(int id)

@@ -1,5 +1,6 @@
 using System.Data.Common;
 using System.Text;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SpeedoBusTrackingSystem.Data;
@@ -7,8 +8,8 @@ using SpeedoBusTrackingSystem.Models;
 
 namespace SpeedoBusTrackingSystem.Controllers
 {
-    // NoStore: going back to a page reloads it, so it never shows an old status.
     [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
+    [Authorize]
     public class OperationsController : Controller
     {
         private const int PageSize = 6;
@@ -21,13 +22,11 @@ namespace SpeedoBusTrackingSystem.Controllers
             _logger = logger;
         }
 
-        // GET: /Operations  (Fleet Overview)
         public async Task<IActionResult> Index()
         {
             return View(await LoadBusesAsync());
         }
 
-        // GET: /Operations/Reports?route=R07&status=Delayed&page=1
         public async Task<IActionResult> Reports(string? route, BusStatus? status, int page = 1)
         {
             var all = await LoadBusesAsync();
@@ -45,7 +44,6 @@ namespace SpeedoBusTrackingSystem.Controllers
             return View(filtered.Skip((page - 1) * PageSize).Take(PageSize).ToList());
         }
 
-        // GET: /Operations/ExportCsv
         public async Task<IActionResult> ExportCsv(string? route, BusStatus? status)
         {
             var all = await LoadBusesAsync();
@@ -69,7 +67,6 @@ namespace SpeedoBusTrackingSystem.Controllers
             return File(bytes, "text/csv", $"bus-status-{DateTime.Now:yyyyMMdd-HHmm}.csv");
         }
 
-        // GET: /Operations/UpdateStatus/5
         public async Task<IActionResult> UpdateStatus(int id)
         {
             var bus = (await LoadBusesAsync()).FirstOrDefault(b => b.Id == id);
@@ -83,7 +80,6 @@ namespace SpeedoBusTrackingSystem.Controllers
             return View(bus);
         }
 
-        // POST: /Operations/UpdateStatus/5
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UpdateStatus(int id, BusStatus? status)
@@ -136,7 +132,6 @@ namespace SpeedoBusTrackingSystem.Controllers
                  .Where(b => status == null || b.Status == status)
                  .ToList();
 
-        // Quotes a value and stops spreadsheets treating it as a formula.
         private static string Csv(string value)
         {
             if (value.Length > 0 && "=+-@\t\r".Contains(value[0]))
