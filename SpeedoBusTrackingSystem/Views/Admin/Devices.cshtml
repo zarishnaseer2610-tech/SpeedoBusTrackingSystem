@@ -1,64 +1,79 @@
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model List<Bus>
+@using SpeedoBusTrackingSystem.Models
 @{
     Layout = "_OperationsLayout";
     ViewData["Title"] = "Fleet & devices";
     ViewData["Nav"] = "admin";
-    var rows = new[]
-    {
-        ("SP-018", "R04", "GPS-0018", true), ("SP-024", "R07", "GPS-0024", true), ("SP-041", "R07", "GPS-0041", true),
-        ("SP-042", "R09", "GPS-0042", true), ("SP-050", "R11", "GPS-0050", true), ("SP-051", "R11", "—", false)
-    };
 }
 
 <div class="sb-heading">
     <div>
         <div class="sb-eyebrow">ADMINISTRATION</div>
         <h1>Fleet &amp; devices</h1>
-        <p>Register buses, assign routes and link one GPS device to each bus.</p>
+        <p>Register buses and assign routes.</p>
     </div>
 </div>
 
+@if (ViewData["Error"] is string error)
+{
+    <div class="sb-alert" role="alert">@error</div>
+}
+
 <div class="sb-stats sb-stats-3">
-    <div class="sb-card sb-stat"><span>Registered buses</span><strong>24</strong><small>Fleet registry</small></div>
-    <div class="sb-card sb-stat"><span>Linked GPS devices</span><strong>23</strong><small>One device per linked bus</small></div>
-    <div class="sb-card sb-stat"><span>Unlinked buses</span><strong>1</strong><small>Awaiting a device</small></div>
+    <div class="sb-card sb-stat"><span>Registered buses</span><strong>@Model.Count</strong><small>Fleet registry</small></div>
+    <div class="sb-card sb-stat"><span>Running</span><strong>@Model.Count(b => b.Status == BusStatus.Running)</strong><small>Currently in service</small></div>
+    <div class="sb-card sb-stat"><span>Not running</span><strong>@Model.Count(b => b.Status != BusStatus.Running)</strong><small>Delayed, stopped or out of service</small></div>
 </div>
 
 <div class="sb-split">
     <div>
         <div class="sb-toolbar">
-            <input class="sb-select" type="search" placeholder="Search bus or device" aria-label="Search bus or device" />
-            <select class="sb-select sb-push" aria-label="Status"><option>All statuses</option></select>
+            <input class="sb-select" type="search" placeholder="Search bus or route" aria-label="Search bus or route" oninput="filterFleet()" id="fleet-search" />
+            <select class="sb-select sb-push" aria-label="Status" id="fleet-status" onchange="filterFleet()">
+                <option value="">All statuses</option>
+                @foreach (var item in Enum.GetValues<BusStatus>())
+                {
+                    <option value="@item">@(((BusStatus?)item).Label())</option>
+                }
+            </select>
         </div>
         <div class="sb-card sb-table-wrap">
             <table class="sb-table">
-                <thead><tr><th>Bus number</th><th>Route</th><th>GPS device</th><th>Registry status</th></tr></thead>
+                <thead><tr><th>Bus number</th><th>Route</th><th>Driver name</th><th>Bus status</th></tr></thead>
                 <tbody>
-                    @foreach (var (bus, route, device, active) in rows)
+                    @foreach (var bus in Model)
                     {
-                        <tr>
-                            <td><strong>@bus</strong></td>
-                            <td>@route</td>
-                            <td>@device</td>
-                            <td><span class="sb-status @(active ? "sb-status-running" : "sb-status-notinservice")">@(active ? "Active" : "Inactive")</span></td>
+                        <tr data-text="@bus.BusNumber @bus.Route" data-status="@bus.Status">
+                            <td><strong>@bus.BusNumber</strong></td>
+                            <td>@bus.Route</td>
+                            <td>@bus.DriverName</td>
+                            <td><span class="sb-status @bus.Status.CssClass()">@bus.Status.Label()</span></td>
                         </tr>
                     }
                 </tbody>
             </table>
         </div>
         <div class="sb-pager">
-            <span>Showing 1–6 of 24 buses</span>
-            <button type="button" class="sb-btn sb-btn-light sb-push">Next page</button>
+            <span>@Model.Count buses</span>
+            <a class="sb-btn sb-btn-light sb-push" asp-controller="Buses" asp-action="Index">Manage buses</a>
         </div>
     </div>
 
     <form class="sb-card sb-panel" onsubmit="return false;">
         <h2>Register a bus</h2>
-        <p class="sb-note">Add a unique bus number and assign it to a displayed route.</p>
-        <div class="sb-field"><label for="number">Bus number</label><input id="number" placeholder="e.g. SP-052" /></div>
-        <div class="sb-field"><label for="route">Assigned route</label><select id="route"><option>Select a route</option></select></div>
-        <div class="sb-field"><label for="device">GPS device</label><select id="device"><option>Select an available device</option></select></div>
-        <p class="sb-note">Only unassigned GPS devices appear in this list.</p>
-        <button type="submit" class="sb-btn sb-btn-primary sb-btn-block">+ Register bus</button>
+        <p class="sb-note">Buses are registered on the Add Bus form.</p>
+        <a class="sb-btn sb-btn-primary sb-btn-block" asp-controller="Buses" asp-action="Create">+ Register bus</a>
     </form>
 </div>
+@section Scripts {
+    <script>
+        function filterFleet() {
+            const text = document.getElementById('fleet-search').value.toLowerCase();
+            const status = document.getElementById('fleet-status').value;
+            document.querySelectorAll('tr[data-text]').forEach(row => {
+                row.hidden = !row.dataset.text.toLowerCase().includes(text) || (status !== '' && row.dataset.status !== status);
+            });
+        }
+    </script>
+}

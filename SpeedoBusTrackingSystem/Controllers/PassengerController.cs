@@ -6,8 +6,10 @@ using SpeedoBusTrackingSystem.Models;
 
 namespace SpeedoBusTrackingSystem.Controllers
 {
+    [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
     public class PassengerController : Controller
     {
+        private const string RecentCookie = "recentBus";
         private readonly ApplicationDbContext _context;
         private readonly ILogger<PassengerController> _logger;
 
@@ -23,12 +25,12 @@ namespace SpeedoBusTrackingSystem.Controllers
             var term = busNumber?.Trim();
             var matches = new List<Bus>();
 
-            if (!string.IsNullOrEmpty(term))
+            try
             {
-                ViewData["Search"] = term;
-
-                try
+                if (!string.IsNullOrEmpty(term))
                 {
+                    ViewData["Search"] = term;
+
                     matches = await _context.Buses
                         .AsNoTracking()
                         .Where(b => b.BusNumber.Contains(term))
@@ -36,19 +38,52 @@ namespace SpeedoBusTrackingSystem.Controllers
                         .Take(20)
                         .ToListAsync();
                 }
-                catch (Exception ex) when (ex is DbException or InvalidOperationException)
+                else if (int.TryParse(Request.Cookies[RecentCookie], out var recentId))
                 {
-                    _logger.LogError(ex, "Bus search failed.");
-                    ViewData["Error"] = "Search is unavailable right now. Please try again.";
+                    ViewData["Recent"] = await _context.Buses.FindAsync(recentId);
                 }
+            }
+            catch (Exception ex) when (ex is DbException or InvalidOperationException)
+            {
+                _logger.LogError(ex, "Bus search failed.");
+                ViewData["Error"] = "Search is unavailable right now. Please try again.";
             }
 
             return View(matches);
         }
 
-        // These two screens are still design only.
-        public IActionResult Track() => View();
+        // Shows the latest saved status of one bus. There is no GPS tracking.
+        // GET: /Passenger/Unavailable/5
+        public async Task<IActionResult> Unavailable(int id)
+        {
+            Bus? bus = null;
 
-        public IActionResult Unavailable() => View();
+            try
+            {
+                bus = await _context.Buses.FindAsync(id);
+            }
+            catch (Exception ex) when (ex is DbException or InvalidOperationException)
+            {
+                _logger.LogError(ex, "Could not load bus {Id}.", id);
+            }
+
+            if (bus == null)
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            Response.Cookies.Append(RecentCookie, bus.Id.ToString(), new CookieOptions
+            {
+                HttpOnly = true,
+                IsEssential = true,
+                SameSite = SameSiteMode.Lax,
+                MaxAge = TimeSpan.FromDays(30)
+            });
+
+            return View(bus);
+        }
+
+        // The tracking design holds sample values, so it is not shown.
+        public IActionResult Track() => RedirectToAction(nameof(Index));
     }
 }

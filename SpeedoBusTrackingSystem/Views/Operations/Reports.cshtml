@@ -1,16 +1,16 @@
 @addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model List<Bus>
+@using SpeedoBusTrackingSystem.Models
 @{
     Layout = "_OperationsLayout";
     ViewData["Title"] = "Bus status reports";
-    var rows = new[]
-    {
-        ("SP-018", "R04", "Delayed", "delayed", "Model Town Link Road", "+12 min", "10:02:00 AM"),
-        ("SP-024", "R07", "Delayed", "delayed", "Barkat Market", "+7 min", "10:02:00 AM"),
-        ("SP-042", "R09", "Delayed", "delayed", "Township", "+5 min", "10:01:55 AM"),
-        ("SP-041", "R07", "Running", "running", "Kalma Chowk", "—", "10:02:05 AM"),
-        ("SP-050", "R11", "Stopped", "stopped-muted", "Green Town", "—", "10:00:31 AM"),
-        ("SP-051", "R11", "Not in service", "dark", "Depot", "—", "09:10:00 AM")
-    };
+    var route = ViewData["Route"] as string;
+    var status = ViewData["Status"] as BusStatus?;
+    var pageNumber = (int)ViewData["Page"]!;
+    var pages = (int)ViewData["Pages"]!;
+    var total = (int)ViewData["Total"]!;
+    var routes = (List<string>)ViewData["Routes"]!;
+    var first = total == 0 ? 0 : (pageNumber - 1) * 6 + 1;
 }
 
 <div class="sb-heading">
@@ -20,46 +20,85 @@
         <p>Review and export a snapshot of fleet status.</p>
     </div>
     <div class="sb-actions">
-        <button type="button" class="sb-btn sb-btn-light">&#8681; Export CSV</button>
-        <button type="button" class="sb-btn sb-btn-primary">&#8681; Export PDF</button>
+        <a class="sb-btn sb-btn-light" asp-action="ExportCsv" asp-route-route="@route" asp-route-status="@status">&#8681; Export CSV</a>
+        <button type="button" class="sb-btn sb-btn-primary" onclick="window.print()">&#8681; Export PDF</button>
     </div>
 </div>
 
-<div class="sb-card sb-filters">
+@if (TempData["Message"] is string message)
+{
+    <div class="sb-alert" role="status">@message</div>
+}
+@if (ViewData["Error"] is string error)
+{
+    <div class="sb-alert" role="alert">@error</div>
+}
+
+<form class="sb-card sb-filters" asp-action="Reports" method="get">
     <span>Filter by</span>
-    <select class="sb-select" aria-label="Route"><option>All routes</option></select>
-    <select class="sb-select" aria-label="Status"><option>All statuses</option></select>
-    <span class="sb-push">Snapshot · Today 10:02 AM</span>
-</div>
+    <select class="sb-select" name="route" aria-label="Route" onchange="this.form.submit()">
+        <option value="">All routes</option>
+        @foreach (var item in routes)
+        {
+            <option value="@item" selected="@(item == route)">@item</option>
+        }
+    </select>
+    <select class="sb-select" name="status" aria-label="Status" onchange="this.form.submit()">
+        <option value="">All statuses</option>
+        @foreach (var item in Enum.GetValues<BusStatus>())
+        {
+            <option value="@item" selected="@(item == status)">@(((BusStatus?)item).Label())</option>
+        }
+    </select>
+    <span class="sb-push">Snapshot · @DateTime.Now.ToString("dd MMM, h:mm tt")</span>
+</form>
 
 <div class="sb-card sb-table-wrap">
     <table class="sb-table">
         <thead>
-            <tr><th>Bus number</th><th>Route</th><th>Status</th><th>Last known location</th><th>Delay</th><th>Last GPS update</th></tr>
+            <tr><th>Bus number</th><th>Route</th><th>Status</th><th>Driver name</th><th>Capacity</th></tr>
         </thead>
         <tbody>
-            @foreach (var (bus, route, status, style, place, delay, time) in rows)
+            @foreach (var bus in Model)
             {
                 <tr>
-                    <td><strong>@bus</strong></td>
-                    <td>@route</td>
-                    <td><span class="sb-status sb-status-@style">@status</span></td>
-                    <td>@place</td>
-                    <td>@delay</td>
-                    <td>@time</td>
+                    <td><strong>@bus.BusNumber</strong></td>
+                    <td>@bus.Route</td>
+                    <td><span class="sb-status @bus.Status.CssClass()">@bus.Status.Label()</span></td>
+                    <td>@bus.DriverName</td>
+                    <td>@bus.Capacity</td>
                 </tr>
+            }
+            @if (Model.Count == 0)
+            {
+                <tr><td colspan="5" class="sb-empty">No buses match this report.</td></tr>
             }
         </tbody>
     </table>
 </div>
 
 <div class="sb-pager">
-    <span>Showing 1–6 of 24 buses</span>
-    <span class="sb-push sb-status sb-status-running">Page 1 of 4</span>
-    <button type="button" class="sb-btn sb-btn-light">Next page</button>
+    <span>Showing @first–@(first == 0 ? 0 : first + Model.Count - 1) of @total buses</span>
+    <span class="sb-push sb-status sb-status-running">Page @pageNumber of @pages</span>
+    @if (pageNumber > 1)
+    {
+        <a class="sb-btn sb-btn-light" asp-action="Reports" asp-route-route="@route" asp-route-status="@status" asp-route-page="@(pageNumber - 1)">Previous page</a>
+    }
+    @if (pageNumber < pages)
+    {
+        <a class="sb-btn sb-btn-light" asp-action="Reports" asp-route-route="@route" asp-route-status="@status" asp-route-page="@(pageNumber + 1)">Next page</a>
+    }
 </div>
 
 <div class="sb-card sb-panel">
     <strong>About this snapshot</strong>
-    <p class="sb-note">Last GPS update is the time of the most recent position received for each bus.</p>
+    <p class="sb-note">All details come from the bus database. Status is updated manually by operations staff.</p>
 </div>
+
+<style>
+    @@media print {
+        .sb-sidebar, .sb-topbar, .sb-filters, .sb-pager, .sb-heading .sb-actions {
+            display: none !important;
+        }
+    }
+</style>
