@@ -1,5 +1,7 @@
 # Speedo Bus Live Tracking & Update System
 
+**[Figma Design](https://www.figma.com/design/qkmJophLSU93zuyEM7pJSX/SRE-project?node-id=0-1)** · **[Jira Project](https://ayesha-ishrat.atlassian.net/jira/software/projects/SBSP/boards/3/backlog)** · **[Slack Workspace](https://sre-project-group.slack.com/archives/C0CU76VAW9L)** · **Live Project:** pending deployment
+
 A web-based bus management and information system built with ASP.NET Core MVC and MySQL. Operational managers maintain bus records and publish bus statuses, and passengers check a bus by its number.
 
 > **Note:** Bus statuses are updated manually. This project does not use GPS or automatic location tracking.
@@ -24,7 +26,7 @@ A web-based bus management and information system built with ASP.NET Core MVC an
 | Figma Design | [SRE project design](https://www.figma.com/design/qkmJophLSU93zuyEM7pJSX/SRE-project?node-id=0-1) |
 | Jira Project | [SBSP backlog](https://ayesha-ishrat.atlassian.net/jira/software/projects/SBSP/boards/3/backlog) |
 | Slack Workspace | [sre-project-group](https://sre-project-group.slack.com/archives/C0CU76VAW9L) |
-| Live Application | _Not deployed yet_ |
+| Live Project / Deployment | _Pending: not deployed yet_ |
 
 Figma, Jira and Slack may require an invitation.
 
