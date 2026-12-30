@@ -21,7 +21,7 @@ A web-based bus management and information system built with ASP.NET Core MVC an
 | Resource | Link |
 |---|---|
 | GitHub Repository | [SpeedoBusTrackingSystem](https://github.com/zarishnaseer2610-tech/SpeedoBusTrackingSystem) |
-| Figma Design | [SRE project design](https://www.figma.com/design/qkmJophLSU93zuyEM7pJSX/SRE-project?node-id=0-1&t=tAEvlnyA2CFpM4CB-1) |
+| Figma Design | [SRE project design](https://www.figma.com/proto/qkmJophLSU93zuyEM7pJSX/SRE-project?node-id=2-2&t=niZxYGX4gFht6Kk2-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=2%3A2&show-proto-sidebar=1) |
 | Jira Project | [SBSP backlog](https://ayesha-ishrat.atlassian.net/jira/software/projects/SBSP/boards/3/backlog) |
 | Slack Workspace | [sre-project-group](https://sre-project-group.slack.com/archives/C0CU76VAW9L) |
 | Live Project / Deployment | _Pending: not deployed yet_ |
