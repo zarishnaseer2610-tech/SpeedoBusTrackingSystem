@@ -24,7 +24,7 @@ A web-based bus management and information system built with ASP.NET Core MVC an
 | Figma Design | [SRE project design](https://www.figma.com/proto/qkmJophLSU93zuyEM7pJSX/SRE-project?node-id=2-2&t=niZxYGX4gFht6Kk2-1&scaling=min-zoom&content-scaling=fixed&page-id=0%3A1&starting-point-node-id=2%3A2&show-proto-sidebar=1) |
 | Jira Project | [SBSP backlog](https://ayesha-ishrat.atlassian.net/jira/software/projects/SBSP/boards/3/backlog) |
 | Slack Workspace | [sre-project-group](https://sre-project-group.slack.com/archives/C0CU76VAW9L) |
-| Live Project / Deployment | (https://speedobustrackingsystem-43280.containers.snapdeploy.app/) |
+| Live Project / Deployment | [Speedo Bus live website](https://speedobustrackingsystem-43280.containers.snapdeploy.app/) |
 
 Figma, Jira and Slack may require an invitation.
 
@@ -112,7 +112,7 @@ Press **F5** in Visual Studio. The staff sign-in page opens first. The passenger
 
 ## Deployment
 
-The application is **not deployed yet**. GitHub Pages cannot host it, because it needs a .NET server and a MySQL database.
+The application is deployed at [speedobustrackingsystem-43280.containers.snapdeploy.app](https://speedobustrackingsystem-43280.containers.snapdeploy.app/). GitHub Pages cannot host it, because it needs a .NET server and a MySQL database.
 
 **Hosting requirements**
 - .NET 10 (ASP.NET Core) support
